@@ -2,12 +2,12 @@ import SwiftUI
 import UIKit
 
 enum Palette {
-    static let background = Color(red: 0.957, green: 0.957, blue: 0.957)
+    static let background = Color(red: 0.980, green: 0.980, blue: 0.973)
     static let surface = Color.white
-    static let ink = Color(red: 0.094, green: 0.094, blue: 0.094)
-    static let muted = Color(red: 0.420, green: 0.420, blue: 0.420)
-    static let border = Color(red: 0.863, green: 0.863, blue: 0.863)
-    static let head = Color(red: 0.902, green: 0.902, blue: 0.902)
+    static let ink = Color(red: 0.067, green: 0.067, blue: 0.067)
+    static let muted = Color(red: 0.467, green: 0.467, blue: 0.467)
+    static let border = Color(red: 0.867, green: 0.867, blue: 0.867)
+    static let head = Color(red: 0.933, green: 0.933, blue: 0.933)
     static let blue = Color(red: 0.15, green: 0.39, blue: 0.92)
     static let violet = Color(red: 0.49, green: 0.23, blue: 0.93)
     static let green = Color(red: 0.08, green: 0.50, blue: 0.24)
@@ -49,8 +49,8 @@ struct TagChip: View {
             .padding(.horizontal, 12)
             .padding(.vertical, 2)
             .foregroundStyle(selected ? Color.white : Palette.ink)
-            .background(selected ? Palette.ink : Palette.surface, in: Capsule())
-            .overlay(Capsule().stroke(Palette.border, lineWidth: 1))
+            .background(selected ? Palette.ink : Color.clear, in: RoundedRectangle(cornerRadius: 4))
+            .overlay(RoundedRectangle(cornerRadius: 4).stroke(selected ? Palette.ink : Palette.border, lineWidth: 1))
         if let action {
             Button(action: action) { content }.buttonStyle(.plain)
         } else {
@@ -81,10 +81,8 @@ struct SearchAndTags: View {
                         }
                     }
                 }
-                .padding(.horizontal, 12)
-                .frame(height: 42)
-                .background(Palette.surface, in: RoundedRectangle(cornerRadius: 8))
-                .overlay(RoundedRectangle(cornerRadius: 8).stroke(Palette.border, lineWidth: 1))
+                .frame(height: 44)
+                .overlay(alignment: .bottom) { Rectangle().fill(Palette.ink).frame(height: 1.5) }
 
                 Button {
                     withAnimation(.easeInOut(duration: 0.18)) { expanded.toggle() }
@@ -92,9 +90,9 @@ struct SearchAndTags: View {
                     Image(systemName: "chevron.right")
                         .font(.system(size: 15, weight: .semibold))
                         .foregroundStyle(expanded ? Color.white : Palette.ink)
-                        .frame(width: 42, height: 42)
-                        .background(expanded ? Palette.ink : Palette.surface, in: RoundedRectangle(cornerRadius: 8))
-                        .overlay(RoundedRectangle(cornerRadius: 8).stroke(expanded ? Palette.ink : Palette.border, lineWidth: 1))
+                        .frame(width: 44, height: 44)
+                        .background(expanded ? Palette.ink : Color.clear, in: RoundedRectangle(cornerRadius: 4))
+                        .overlay(alignment: .bottom) { if !expanded { Rectangle().fill(Palette.border).frame(height: 1.5) } }
                 }
                 .buttonStyle(.plain)
             }
@@ -169,7 +167,7 @@ struct Breadcrumb: View {
         HStack(spacing: 6) {
             ForEach(Array(items.enumerated()), id: \.offset) { index, item in
                 if index > 0 {
-                    Text("/")
+                    Text("›")
                         .foregroundStyle(Palette.muted)
                 }
                 Text(item)
@@ -200,7 +198,7 @@ struct GameIconView: View {
             }
         }
         .frame(width: size, height: size)
-        .clipShape(RoundedRectangle(cornerRadius: 12))
+        .clipShape(RoundedRectangle(cornerRadius: 6))
     }
 }
 
@@ -213,8 +211,8 @@ struct FAB: View {
             Image(systemName: "plus")
                 .font(.system(size: 28, weight: .regular))
                 .foregroundStyle(.white)
-                .frame(width: 58, height: 58)
-                .background(Palette.ink, in: Circle())
+                .frame(width: 56, height: 56)
+                .background(Palette.ink, in: RoundedRectangle(cornerRadius: 16))
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)
@@ -228,25 +226,30 @@ struct EmptyState: View {
     var action: (() -> Void)?
 
     var body: some View {
-        VStack(spacing: 8) {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("S")
+                .font(.system(size: 64, weight: .thin))
+                .foregroundStyle(Palette.border)
             Text(title)
+                .font(.system(size: 17, weight: .semibold))
+                .foregroundStyle(Palette.ink)
                 .foregroundStyle(Palette.muted)
             Text(message)
                 .foregroundStyle(Palette.muted)
-                .multilineTextAlignment(.center)
+                .multilineTextAlignment(.leading)
             if let actionTitle, let action {
                 Button(actionTitle, action: action)
                     .font(.system(size: 14))
                     .foregroundStyle(.white)
                     .padding(.horizontal, 14)
                     .padding(.vertical, 6)
-                    .background(Palette.ink, in: RoundedRectangle(cornerRadius: 8))
+                    .background(Palette.ink, in: RoundedRectangle(cornerRadius: 4))
                     .padding(.top, 8)
             }
         }
         .font(.system(size: 14))
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, 72)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.vertical, 56)
         .padding(.horizontal, 16)
     }
 }

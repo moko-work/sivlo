@@ -18,9 +18,14 @@ struct SettingsView: View {
             VStack(alignment: .leading, spacing: 16) {
                 Breadcrumb(items: ["ホーム", "設定"])
 
+                Text("SETTINGS")
+                    .font(.system(size: 11, weight: .bold))
+                    .tracking(3)
+                    .foregroundStyle(Palette.muted)
                 Text("設定")
-                    .font(.system(size: 22, weight: .semibold))
+                    .font(.system(size: 30, weight: .bold))
                     .foregroundStyle(Palette.ink)
+                Rectangle().fill(Palette.ink).frame(height: 2)
 
                 VStack(spacing: 0) {
                     settingRow(symbol: "person", color: Palette.blue, title: "ユーザー名") {
@@ -76,16 +81,16 @@ struct SettingsView: View {
                         Button("削除") { deletingAll = true }
                     }
                 }
-                .background(Palette.surface, in: RoundedRectangle(cornerRadius: 12))
-                .overlay(RoundedRectangle(cornerRadius: 12).stroke(Palette.border, lineWidth: 1))
+                .background(Palette.surface, in: RoundedRectangle(cornerRadius: 6))
+                .overlay(RoundedRectangle(cornerRadius: 6).stroke(Palette.border, lineWidth: 1))
 
                 Text("ログイン情報はKeychainに保存されます。出力ファイルにはログイン情報も含まれるため、共有先と保存場所に注意してください。")
                     .font(.subheadline)
                     .foregroundStyle(Palette.muted)
                     .padding(16)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Palette.surface, in: RoundedRectangle(cornerRadius: 12))
-                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(Palette.border, lineWidth: 1))
+                    .background(Palette.surface, in: RoundedRectangle(cornerRadius: 6))
+                    .overlay(RoundedRectangle(cornerRadius: 6).stroke(Palette.border, lineWidth: 1))
             }
             .padding(.horizontal, 14)
             .padding(.vertical, 16)
@@ -161,7 +166,7 @@ struct SettingsView: View {
                 .font(.system(size: 17, weight: .semibold))
                 .foregroundStyle(Color.primary)
                 .frame(width: 38, height: 38)
-                .background(Palette.head, in: RoundedRectangle(cornerRadius: 8))
+                .overlay(RoundedRectangle(cornerRadius: 4).stroke(Palette.border, lineWidth: 1))
             Text(title).font(.system(size: 14)).foregroundStyle(Palette.ink)
             Spacer()
             content()

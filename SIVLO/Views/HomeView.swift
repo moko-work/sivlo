@@ -39,9 +39,21 @@ struct HomeView: View {
                 VStack(alignment: .leading, spacing: 16) {
                     Breadcrumb(items: ["ホーム"])
 
-                    Text("ゲーム")
-                        .font(.system(size: 22, weight: .semibold))
+                    HStack(alignment: .lastTextBaseline) {
+                        Text("SIVLO")
+                            .font(.system(size: 13, weight: .bold))
+                            .tracking(4)
+                            .foregroundStyle(Palette.ink)
+                        Spacer()
+                        Text("\(store.data.games.count) GAMES")
+                            .font(.system(size: 11, weight: .semibold))
+                            .tracking(1.5)
+                            .foregroundStyle(Palette.muted)
+                    }
+                    Text("ゲーム一覧")
+                        .font(.system(size: 30, weight: .bold))
                         .foregroundStyle(Palette.ink)
+                    Rectangle().fill(Palette.ink).frame(height: 2)
 
                     SearchAndTags(
                         query: $query,
@@ -52,7 +64,7 @@ struct HomeView: View {
 
                     if !accountResults.isEmpty {
                         VStack(alignment: .leading, spacing: 10) {
-                            Text("一致したアカウント").font(.system(size: 14, weight: .bold))
+                            Text("一致したアカウント").font(.system(size: 17, weight: .semibold))
                             ForEach(accountResults, id: \.1.id) { game, account in
                                 NavigationLink(value: Route.game(game.id)) {
                                     HStack {
@@ -88,9 +100,9 @@ struct HomeView: View {
                             message: ""
                         )
                     } else {
-                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 260), spacing: 12)], spacing: 12) {
-                            ForEach(filteredGames) { game in
-                                gameCard(game)
+                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 300), spacing: 0)], spacing: 0) {
+                            ForEach(Array(filteredGames.enumerated()), id: \.element.id) { index, game in
+                                gameCard(game, index: index)
                             }
                         }
                     }
@@ -130,16 +142,20 @@ struct HomeView: View {
         }
     }
 
-    private func gameCard(_ game: Game) -> some View {
+    private func gameCard(_ game: Game, index: Int) -> some View {
         NavigationLink(value: Route.game(game.id)) {
             HStack(spacing: 14) {
-                GameIconView(game: game, size: 48)
+                Text(String(format: "%02d", index + 1))
+                    .font(.system(size: 12, weight: .semibold).monospacedDigit())
+                    .foregroundStyle(Palette.muted)
+                    .frame(width: 28, alignment: .leading)
+                GameIconView(game: game, size: 52)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(game.name)
-                        .font(.system(size: 14, weight: .bold))
+                        .font(.system(size: 17, weight: .semibold))
                         .foregroundStyle(Palette.ink)
                         .lineLimit(1)
-                    Text("タグ \(game.tags.count)個　アカウント \(game.accounts.count)件")
+                    Text("アカウント \(game.accounts.count)件 · タグ \(game.tags.count)個")
                         .font(.system(size: 12))
                         .foregroundStyle(Palette.muted)
                         .lineLimit(1)
@@ -155,9 +171,8 @@ struct HomeView: View {
                         .frame(width: 36, height: 36)
                 }
             }
-            .padding(16)
-            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 14))
-            .overlay(RoundedRectangle(cornerRadius: 14).stroke(Palette.border, lineWidth: 1))
+            .padding(.vertical, 16)
+            .overlay(alignment: .bottom) { Rectangle().fill(Palette.border).frame(height: 1) }
         }
         .buttonStyle(.plain)
     }

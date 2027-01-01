@@ -125,7 +125,7 @@ struct DrawerView: View {
 
                 Text(store.data.user.name)
                     .font(.system(size: 14, weight: .bold))
-                    .foregroundStyle(Palette.ink)
+                    .foregroundStyle(.white)
                     .lineLimit(1)
                 Spacer()
                 IconButton(symbol: "xmark", color: Palette.red, label: "メニューを閉じる", action: close)
@@ -144,7 +144,7 @@ struct DrawerView: View {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("FAQ")
                         .font(.system(size: 12, weight: .bold))
-                        .foregroundStyle(Palette.muted)
+                        .foregroundStyle(Color.white.opacity(0.5))
                         .padding(.top, 24)
                         .padding(.bottom, 4)
 
@@ -160,7 +160,7 @@ struct DrawerView: View {
         .padding(.horizontal, 18)
         .padding(.vertical, 24)
         .frame(maxHeight: .infinity, alignment: .top)
-        .background(Palette.surface)
+        .background(Palette.ink)
         .overlay(alignment: .trailing) { Rectangle().fill(Palette.border).frame(width: 1) }
         .shadow(color: .black.opacity(0.18), radius: 24, x: 8)
         .gesture(DragGesture().onEnded { value in
@@ -170,14 +170,18 @@ struct DrawerView: View {
 
     private func drawerRow(symbol: String, title: String, color: Color, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(title)
-                .font(.system(size: 14))
-                .foregroundStyle(Palette.ink)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 14)
-                .padding(.vertical, 6)
-                .background(Palette.surface, in: RoundedRectangle(cornerRadius: 8))
-                .overlay(RoundedRectangle(cornerRadius: 8).stroke(Palette.border, lineWidth: 1))
+            HStack {
+                Text(title)
+                    .font(.system(size: 15, weight: .medium))
+                    .foregroundStyle(.white)
+                Spacer()
+                Image(systemName: "arrow.up.right")
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(Color.white.opacity(0.45))
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.vertical, 12)
+            .overlay(alignment: .bottom) { Rectangle().fill(Color.white.opacity(0.16)).frame(height: 1) }
         }
         .buttonStyle(.plain)
     }
@@ -186,15 +190,15 @@ struct DrawerView: View {
         DisclosureGroup {
             Text(answer)
                 .font(.system(size: 13))
-                .foregroundStyle(Palette.muted)
+                .foregroundStyle(Color.white.opacity(0.65))
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.vertical, 8)
         } label: {
             Text(question)
                 .font(.system(size: 13))
-                .foregroundStyle(Palette.ink)
+                .foregroundStyle(.white)
         }
-        .tint(.primary)
+        .tint(.white)
         .padding(.vertical, 8)
         .overlay(alignment: .bottom) { Divider() }
     }

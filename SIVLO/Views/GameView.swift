@@ -47,9 +47,21 @@ struct GameView: View {
                 VStack(alignment: .leading, spacing: 16) {
                     Breadcrumb(items: ["ホーム", game.name])
 
-                    Text(game.name)
-                        .font(.system(size: 22, weight: .semibold))
-                        .foregroundStyle(Palette.ink)
+                    VStack(alignment: .leading, spacing: 10) {
+                        Text("GAME")
+                            .font(.system(size: 11, weight: .bold))
+                            .tracking(3)
+                            .foregroundStyle(Color.white.opacity(0.55))
+                        Text(game.name)
+                            .font(.system(size: 30, weight: .bold))
+                            .foregroundStyle(.white)
+                        Text("アカウント \(game.accounts.count)件 · タグ \(game.tags.count)個")
+                            .font(.system(size: 12))
+                            .foregroundStyle(Color.white.opacity(0.65))
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(20)
+                    .background(Palette.ink, in: RoundedRectangle(cornerRadius: 6))
 
                     SearchAndTags(
                         query: $query,
@@ -121,10 +133,10 @@ struct GameView: View {
                 Text("操作").frame(width: 132, alignment: .trailing)
             }
             .font(.system(size: 12, weight: .bold))
-            .foregroundStyle(Palette.ink)
+            .foregroundStyle(.white)
             .padding(.horizontal, 12)
             .padding(.vertical, 10)
-            .background(Palette.head)
+            .background(Palette.ink)
 
             ForEach(accounts) { account in
                 VStack(spacing: 0) {
@@ -207,8 +219,8 @@ struct GameView: View {
         }
         .frame(minWidth: 600)
         .background(Palette.surface)
-        .clipShape(RoundedRectangle(cornerRadius: 12))
-        .overlay(RoundedRectangle(cornerRadius: 12).stroke(Palette.border, lineWidth: 1))
+        .clipShape(RoundedRectangle(cornerRadius: 6))
+        .overlay(RoundedRectangle(cornerRadius: 6).stroke(Palette.border, lineWidth: 1))
         }
     }
 
