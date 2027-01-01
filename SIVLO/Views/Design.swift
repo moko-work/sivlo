@@ -2,10 +2,12 @@ import SwiftUI
 import UIKit
 
 enum Palette {
-    static let background = Color(uiColor: .systemGroupedBackground)
-    static let surface = Color(uiColor: .secondarySystemGroupedBackground)
-    static let muted = Color(uiColor: .secondaryLabel)
-    static let border = Color(uiColor: .separator)
+    static let background = Color(red: 0.957, green: 0.957, blue: 0.957)
+    static let surface = Color.white
+    static let ink = Color(red: 0.094, green: 0.094, blue: 0.094)
+    static let muted = Color(red: 0.420, green: 0.420, blue: 0.420)
+    static let border = Color(red: 0.863, green: 0.863, blue: 0.863)
+    static let head = Color(red: 0.902, green: 0.902, blue: 0.902)
     static let blue = Color(red: 0.15, green: 0.39, blue: 0.92)
     static let violet = Color(red: 0.49, green: 0.23, blue: 0.93)
     static let green = Color(red: 0.08, green: 0.50, blue: 0.24)
@@ -29,8 +31,6 @@ struct IconButton: View {
                 .font(.system(size: 16, weight: .semibold))
                 .frame(width: size, height: size)
                 .foregroundStyle(color)
-                .background(Color(uiColor: .secondarySystemFill), in: Circle())
-                .overlay(Circle().stroke(Palette.border, lineWidth: 1))
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)
@@ -44,12 +44,12 @@ struct TagChip: View {
 
     var body: some View {
         let content = Text(title)
-            .font(.subheadline.weight(.semibold))
+            .font(.system(size: 12))
             .lineLimit(1)
             .padding(.horizontal, 12)
-            .padding(.vertical, 7)
-            .foregroundStyle(selected ? Color.white : Color.primary)
-            .background(selected ? Color.primary : Palette.surface, in: Capsule())
+            .padding(.vertical, 2)
+            .foregroundStyle(selected ? Color.white : Palette.ink)
+            .background(selected ? Palette.ink : Palette.surface, in: Capsule())
             .overlay(Capsule().stroke(Palette.border, lineWidth: 1))
         if let action {
             Button(action: action) { content }.buttonStyle(.plain)
@@ -81,31 +81,27 @@ struct SearchAndTags: View {
                         }
                     }
                 }
-                .padding(.horizontal, 14)
-                .frame(height: 48)
-                .background(Palette.surface, in: Capsule())
-                .overlay(Capsule().stroke(Palette.border, lineWidth: 1))
+                .padding(.horizontal, 12)
+                .frame(height: 42)
+                .background(Palette.surface, in: RoundedRectangle(cornerRadius: 8))
+                .overlay(RoundedRectangle(cornerRadius: 8).stroke(Palette.border, lineWidth: 1))
 
                 Button {
                     withAnimation(.easeInOut(duration: 0.18)) { expanded.toggle() }
                 } label: {
-                    HStack(spacing: 4) {
-                        Text("タグ").fontWeight(.semibold)
-                        Image(systemName: "chevron.right")
-                            .foregroundStyle(Palette.muted)
-                            .rotationEffect(.degrees(expanded ? 90 : 0))
-                    }
-                    .padding(.horizontal, 14)
-                    .frame(height: 48)
-                    .background(Palette.surface, in: Capsule())
-                    .overlay(Capsule().stroke(Palette.border, lineWidth: 1))
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 15, weight: .semibold))
+                        .foregroundStyle(expanded ? Color.white : Palette.ink)
+                        .frame(width: 42, height: 42)
+                        .background(expanded ? Palette.ink : Palette.surface, in: RoundedRectangle(cornerRadius: 8))
+                        .overlay(RoundedRectangle(cornerRadius: 8).stroke(expanded ? Palette.ink : Palette.border, lineWidth: 1))
                 }
                 .buttonStyle(.plain)
             }
 
             if expanded {
                 if tags.isEmpty {
-                    Text("作成されたタグはありません。")
+                    Text("タグはまだありません")
                         .font(.subheadline)
                         .foregroundStyle(Palette.muted)
                 } else {
@@ -123,9 +119,7 @@ struct SearchAndTags: View {
                 }
             }
         }
-        .padding(14)
-        .background(Palette.surface.opacity(0.55), in: RoundedRectangle(cornerRadius: 20))
-        .overlay(RoundedRectangle(cornerRadius: 20).stroke(Palette.border, lineWidth: 1))
+
     }
 }
 
@@ -175,13 +169,12 @@ struct Breadcrumb: View {
         HStack(spacing: 6) {
             ForEach(Array(items.enumerated()), id: \.offset) { index, item in
                 if index > 0 {
-                    Image(systemName: "chevron.right")
-                        .font(.caption2.weight(.bold))
+                    Text("/")
                         .foregroundStyle(Palette.muted)
                 }
                 Text(item)
-                    .font(.subheadline.weight(index == items.count - 1 ? .bold : .medium))
-                    .foregroundStyle(index == items.count - 1 ? Color.primary : Palette.muted)
+                    .font(.system(size: 14))
+                    .foregroundStyle(Palette.muted)
                     .lineLimit(1)
             }
             Spacer()
@@ -196,18 +189,18 @@ struct GameIconView: View {
     var body: some View {
         Group {
             if let data = game.iconData, let image = UIImage(data: data) {
-                Image(uiImage: image).resizable().scaledToFill()
+                Image(uiImage: image).resizable().scaledToFill().saturation(0)
             } else {
                 ZStack {
-                    Color.primary
+                    Palette.head
                     Text(String(game.name.first ?? "?"))
                         .font(.system(size: size * 0.42, weight: .bold))
-                        .foregroundStyle(Color(uiColor: .systemBackground))
+                        .foregroundStyle(Palette.ink)
                 }
             }
         }
         .frame(width: size, height: size)
-        .clipShape(RoundedRectangle(cornerRadius: size * 0.28))
+        .clipShape(RoundedRectangle(cornerRadius: 12))
     }
 }
 
@@ -218,12 +211,10 @@ struct FAB: View {
     var body: some View {
         Button(action: action) {
             Image(systemName: "plus")
-                .font(.system(size: 26, weight: .semibold))
-                .foregroundStyle(Palette.blue)
-                .frame(width: 64, height: 64)
-                .background(Color(uiColor: .systemBackground), in: RoundedRectangle(cornerRadius: 20))
-                .overlay(RoundedRectangle(cornerRadius: 20).stroke(Palette.border, lineWidth: 1))
-                .shadow(color: .black.opacity(0.18), radius: 14, y: 6)
+                .font(.system(size: 28, weight: .regular))
+                .foregroundStyle(.white)
+                .frame(width: 58, height: 58)
+                .background(Palette.ink, in: Circle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)
@@ -233,23 +224,30 @@ struct FAB: View {
 struct EmptyState: View {
     let title: String
     let message: String
+    var actionTitle: String?
+    var action: (() -> Void)?
 
     var body: some View {
-        VStack(spacing: 14) {
-            Image(systemName: "plus")
-                .font(.system(size: 30, weight: .semibold))
+        VStack(spacing: 8) {
+            Text(title)
                 .foregroundStyle(Palette.muted)
-                .frame(width: 76, height: 76)
-                .background(Color(uiColor: .secondarySystemFill), in: RoundedRectangle(cornerRadius: 22))
-            Text(title).font(.title3.bold())
             Text(message)
                 .foregroundStyle(Palette.muted)
                 .multilineTextAlignment(.center)
+            if let actionTitle, let action {
+                Button(actionTitle, action: action)
+                    .font(.system(size: 14))
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 6)
+                    .background(Palette.ink, in: RoundedRectangle(cornerRadius: 8))
+                    .padding(.top, 8)
+            }
         }
+        .font(.system(size: 14))
         .frame(maxWidth: .infinity)
-        .padding(32)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 24))
-        .overlay(RoundedRectangle(cornerRadius: 24).stroke(Palette.border, style: StrokeStyle(lineWidth: 1, dash: [6, 5])))
+        .padding(.vertical, 72)
+        .padding(.horizontal, 16)
     }
 }
 

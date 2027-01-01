@@ -36,35 +36,23 @@ struct HomeView: View {
     var body: some View {
         ZStack(alignment: .bottomTrailing) {
             ScrollView {
-                VStack(alignment: .leading, spacing: 22) {
+                VStack(alignment: .leading, spacing: 16) {
                     Breadcrumb(items: ["ホーム"])
 
-                    HStack(alignment: .bottom, spacing: 20) {
-                        VStack(alignment: .leading, spacing: 6) {
-                            Text("HOME / GAMES")
-                                .font(.caption.weight(.bold))
-                                .tracking(2)
-                                .foregroundStyle(Palette.muted)
-                            Text("SIVLO")
-                                .font(.system(size: 40, weight: .bold))
-                            Text("すべてをひとつの場所に。複数のゲームアカウントを、シンプルに、スマートに管理します。")
-                                .foregroundStyle(Palette.muted)
-                        }
-                        Spacer()
-                        stat(value: store.data.games.count, label: "ゲーム")
-                        stat(value: store.data.games.reduce(0) { $0 + $1.accounts.count }, label: "アカウント")
-                    }
+                    Text("ゲーム")
+                        .font(.system(size: 22, weight: .semibold))
+                        .foregroundStyle(Palette.ink)
 
                     SearchAndTags(
                         query: $query,
                         selectedTags: $selectedTags,
                         tags: allTags,
-                        placeholder: "ゲーム名・アカウント名・ログイン情報で検索"
+                        placeholder: "アカウント名・ログイン情報で検索"
                     )
 
                     if !accountResults.isEmpty {
                         VStack(alignment: .leading, spacing: 10) {
-                            Text("一致したアカウント").font(.title3.bold())
+                            Text("一致したアカウント").font(.system(size: 14, weight: .bold))
                             ForEach(accountResults, id: \.1.id) { game, account in
                                 NavigationLink(value: Route.game(game.id)) {
                                     HStack {
@@ -75,12 +63,12 @@ struct HomeView: View {
                                                 .foregroundStyle(Palette.muted)
                                         }
                                         Spacer()
-                                        Image(systemName: "arrow.right")
+                                        Image(systemName: "chevron.right")
                                             .foregroundStyle(Palette.muted)
                                     }
                                     .padding(16)
-                                    .background(Palette.surface, in: RoundedRectangle(cornerRadius: 16))
-                                    .overlay(RoundedRectangle(cornerRadius: 16).stroke(Palette.border, lineWidth: 1))
+                                    .background(Palette.surface, in: RoundedRectangle(cornerRadius: 14))
+                                    .overlay(RoundedRectangle(cornerRadius: 14).stroke(Palette.border, lineWidth: 1))
                                 }
                                 .buttonStyle(.plain)
                             }
@@ -89,28 +77,31 @@ struct HomeView: View {
 
                     if store.data.games.isEmpty {
                         EmptyState(
-                            title: "まだゲームがありません",
-                            message: "右下の追加ボタンから、最初のゲームを作成してください。ゲーム名だけ入力すれば始められます。"
+                            title: "ゲームはまだありません。",
+                            message: "右下の＋から最初のゲームを作成してください。",
+                            actionTitle: "ゲームを作成",
+                            action: { creatingGame = true }
                         )
                     } else if filteredGames.isEmpty {
                         EmptyState(
-                            title: "一致するゲームがありません",
-                            message: "検索文字やタグの絞り込みを変更してください。"
+                            title: "このタグのゲームはありません。",
+                            message: ""
                         )
                     } else {
-                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 160), spacing: 14)], spacing: 14) {
+                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 260), spacing: 12)], spacing: 12) {
                             ForEach(filteredGames) { game in
                                 gameCard(game)
                             }
                         }
                     }
                 }
-                .padding(20)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 16)
                 .padding(.bottom, 96)
             }
 
             FAB(label: "ゲームを新規作成") { creatingGame = true }
-                .padding(22)
+                .padding(24)
         }
         .background(Palette.background)
         .navigationBarTitleDisplayMode(.inline)
@@ -139,71 +130,35 @@ struct HomeView: View {
         }
     }
 
-    private func stat(value: Int, label: String) -> some View {
-        VStack(alignment: .trailing, spacing: 0) {
-            Text("\(value)")
-                .font(.title.bold())
-                .monospacedDigit()
-            Text(label)
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(Palette.muted)
-        }
-    }
-
     private func gameCard(_ game: Game) -> some View {
         NavigationLink(value: Route.game(game.id)) {
-            VStack(alignment: .leading, spacing: 14) {
-                HStack(alignment: .top) {
-                    GameIconView(game: game)
-                    Spacer()
-                    Menu {
-                        Button("詳細設定を編集", systemImage: "pencil") { editingGame = game }
-                        Button("ゲームを削除", systemImage: "trash") { deletingGame = game }
-                    } label: {
-                        Image(systemName: "ellipsis")
-                            .font(.system(size: 16, weight: .semibold))
-                            .foregroundStyle(Palette.violet)
-                            .frame(width: 36, height: 36)
-                            .background(Color(uiColor: .secondarySystemFill), in: Circle())
-                            .overlay(Circle().stroke(Palette.border, lineWidth: 1))
-                    }
+            HStack(spacing: 14) {
+                GameIconView(game: game, size: 48)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(game.name)
+                        .font(.system(size: 14, weight: .bold))
+                        .foregroundStyle(Palette.ink)
+                        .lineLimit(1)
+                    Text("タグ \(game.tags.count)個　アカウント \(game.accounts.count)件")
+                        .font(.system(size: 12))
+                        .foregroundStyle(Palette.muted)
+                        .lineLimit(1)
                 }
-
-                Text(game.name)
-                    .font(.title3.bold())
-                    .multilineTextAlignment(.leading)
-                    .lineLimit(2)
-
-                if !game.tags.isEmpty {
-                    FlowLayout(spacing: 6) {
-                        ForEach(Array(game.tags.prefix(4)), id: \.self) { TagChip(title: $0) }
-                        if game.tags.count > 4 { TagChip(title: "+\(game.tags.count - 4)") }
-                    }
+                Spacer()
+                Menu {
+                    Button("編集・詳細設定", systemImage: "pencil") { editingGame = game }
+                    Button("削除", systemImage: "trash") { deletingGame = game }
+                } label: {
+                    Image(systemName: "ellipsis")
+                        .font(.system(size: 16, weight: .semibold))
+                        .foregroundStyle(Palette.violet)
+                        .frame(width: 36, height: 36)
                 }
-
-                Spacer(minLength: 4)
-
-                VStack(spacing: 6) {
-                    metaRow(label: "タグ", value: "\(game.tags.count)個")
-                    metaRow(label: "アカウント", value: "\(game.accounts.count)件")
-                }
-                .padding(.top, 12)
-                .overlay(alignment: .top) { Divider() }
             }
-            .padding(18)
-            .frame(maxWidth: .infinity, minHeight: 210, alignment: .topLeading)
-            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 22))
-            .overlay(RoundedRectangle(cornerRadius: 22).stroke(Palette.border, lineWidth: 1))
+            .padding(16)
+            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 14))
+            .overlay(RoundedRectangle(cornerRadius: 14).stroke(Palette.border, lineWidth: 1))
         }
         .buttonStyle(.plain)
-    }
-
-    private func metaRow(label: String, value: String) -> some View {
-        HStack {
-            Text(label).foregroundStyle(Palette.muted)
-            Spacer()
-            Text(value).fontWeight(.bold).monospacedDigit()
-        }
-        .font(.subheadline)
     }
 }

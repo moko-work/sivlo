@@ -54,7 +54,7 @@ struct RootView: View {
                         importing = true
                     }
                 )
-                .frame(width: 300)
+                .frame(width: 248)
                 .transition(.move(edge: .leading))
             }
         }
@@ -114,48 +114,39 @@ struct DrawerView: View {
                         Image(uiImage: image).resizable().scaledToFill()
                     } else {
                         Image(systemName: "person.fill")
-                            .font(.title2)
-                            .foregroundStyle(.white)
+                            .font(.title3)
+                            .foregroundStyle(Palette.ink)
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
-                            .background(Color.primary)
+                            .background(Palette.head)
                     }
                 }
-                .frame(width: 54, height: 54)
-                .clipShape(RoundedRectangle(cornerRadius: 16))
+                .frame(width: 48, height: 48)
+                .clipShape(RoundedRectangle(cornerRadius: 12))
 
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("SIVLO")
-                        .font(.caption.weight(.bold))
-                        .tracking(2)
-                        .foregroundStyle(Palette.muted)
-                    Text(store.data.user.name)
-                        .font(.title3.bold())
-                        .lineLimit(1)
-                }
+                Text(store.data.user.name)
+                    .font(.system(size: 14, weight: .bold))
+                    .foregroundStyle(Palette.ink)
+                    .lineLimit(1)
                 Spacer()
                 IconButton(symbol: "xmark", color: Palette.red, label: "メニューを閉じる", action: close)
             }
-            .padding(.bottom, 22)
+            .padding(.bottom, 20)
 
-            Divider()
-
-            VStack(spacing: 4) {
+            VStack(spacing: 8) {
                 drawerRow(symbol: "house", title: "ホーム", color: Palette.blue, action: goHome)
                 drawerRow(symbol: "slider.horizontal.3", title: "設定", color: Palette.violet, action: goSettings)
-                drawerRow(symbol: "square.and.arrow.up", title: "出力", color: Palette.green, action: exportData)
-                drawerRow(symbol: "square.and.arrow.down", title: "入力", color: Palette.orange, action: importData)
+                drawerRow(symbol: "square.and.arrow.up", title: "出力（バックアップ）", color: Palette.green, action: exportData)
+                drawerRow(symbol: "square.and.arrow.down", title: "入力（復元）", color: Palette.orange, action: importData)
             }
-            .padding(.vertical, 18)
-
-            Divider()
+            .padding(.bottom, 8)
 
             ScrollView {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("FAQ")
-                        .font(.caption.weight(.bold))
-                        .tracking(2)
+                        .font(.system(size: 12, weight: .bold))
                         .foregroundStyle(Palette.muted)
-                        .padding(.top, 18)
+                        .padding(.top, 24)
+                        .padding(.bottom, 4)
 
                     faq("データはどこに保存されますか？", "このiPhone内だけに保存されます。ログイン情報はKeychainに保存されます。")
                     faq("別の端末へ移せますか？", "「出力」でJSONファイルを保存し、移行先で「入力」から読み込んでください。")
@@ -164,15 +155,13 @@ struct DrawerView: View {
                 }
             }
 
-            Text("SIVLO\nVERSION 1.0.0")
-                .font(.caption2.weight(.semibold))
-                .tracking(1.5)
-                .foregroundStyle(Palette.muted)
-                .padding(.top, 16)
+
         }
-        .padding(22)
+        .padding(.horizontal, 18)
+        .padding(.vertical, 24)
         .frame(maxHeight: .infinity, alignment: .top)
-        .background(Color(uiColor: .systemBackground))
+        .background(Palette.surface)
+        .overlay(alignment: .trailing) { Rectangle().fill(Palette.border).frame(width: 1) }
         .shadow(color: .black.opacity(0.18), radius: 24, x: 8)
         .gesture(DragGesture().onEnded { value in
             if value.translation.width < -60 { close() }
@@ -181,16 +170,14 @@ struct DrawerView: View {
 
     private func drawerRow(symbol: String, title: String, color: Color, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            HStack(spacing: 14) {
-                Image(systemName: symbol)
-                    .font(.system(size: 17, weight: .semibold))
-                    .foregroundStyle(color)
-                    .frame(width: 38, height: 38)
-                    .background(Color(uiColor: .secondarySystemFill), in: RoundedRectangle(cornerRadius: 11))
-                Text(title).fontWeight(.semibold)
-                Spacer()
-            }
-            .contentShape(Rectangle())
+            Text(title)
+                .font(.system(size: 14))
+                .foregroundStyle(Palette.ink)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 6)
+                .background(Palette.surface, in: RoundedRectangle(cornerRadius: 8))
+                .overlay(RoundedRectangle(cornerRadius: 8).stroke(Palette.border, lineWidth: 1))
         }
         .buttonStyle(.plain)
     }
@@ -198,14 +185,14 @@ struct DrawerView: View {
     private func faq(_ question: String, _ answer: String) -> some View {
         DisclosureGroup {
             Text(answer)
-                .font(.subheadline)
+                .font(.system(size: 13))
                 .foregroundStyle(Palette.muted)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.vertical, 8)
         } label: {
             Text(question)
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(Color.primary)
+                .font(.system(size: 13))
+                .foregroundStyle(Palette.ink)
         }
         .tint(.primary)
         .padding(.vertical, 8)

@@ -44,62 +44,43 @@ struct GameView: View {
 
         return ZStack(alignment: .bottomTrailing) {
             ScrollView {
-                VStack(alignment: .leading, spacing: 22) {
+                VStack(alignment: .leading, spacing: 16) {
                     Breadcrumb(items: ["ホーム", game.name])
 
-                    HStack(alignment: .top, spacing: 16) {
-                        GameIconView(game: game, size: 64)
-                        VStack(alignment: .leading, spacing: 6) {
-                            Text("GAME / ACCOUNTS")
-                                .font(.caption.weight(.bold))
-                                .tracking(2)
-                                .foregroundStyle(Palette.muted)
-                            Text(game.name)
-                                .font(.system(size: 32, weight: .bold))
-                            Text("ログイン形式：\(game.loginFields.map(\.label).joined(separator: " / "))")
-                                .font(.subheadline)
-                                .foregroundStyle(Palette.muted)
-                        }
-                        Spacer()
-                        VStack(alignment: .trailing, spacing: 0) {
-                            Text("\(game.accounts.count)").font(.title.bold()).monospacedDigit()
-                            Text("アカウント").font(.caption.weight(.semibold)).foregroundStyle(Palette.muted)
-                        }
-                    }
-
-                    if !game.tags.isEmpty {
-                        FlowLayout(spacing: 8) {
-                            ForEach(game.tags, id: \.self) { TagChip(title: $0) }
-                        }
-                    }
+                    Text(game.name)
+                        .font(.system(size: 22, weight: .semibold))
+                        .foregroundStyle(Palette.ink)
 
                     SearchAndTags(
                         query: $query,
                         selectedTags: $selectedTags,
                         tags: game.tags,
-                        placeholder: "アカウント名・ログイン情報・備考で検索"
+                        placeholder: "アカウント名・ログイン情報で検索"
                     )
 
                     if game.accounts.isEmpty {
                         EmptyState(
-                            title: "まだアカウントがありません",
-                            message: "右下の追加ボタンからアカウントを追加してください。"
+                            title: "アカウントはまだありません。",
+                            message: "右下の＋から追加できます。",
+                            actionTitle: "アカウントを追加",
+                            action: { creatingAccount = true }
                         )
                     } else if accounts.isEmpty {
                         EmptyState(
-                            title: "一致するアカウントがありません",
-                            message: "検索文字やタグの絞り込みを変更してください。"
+                            title: "一致するアカウントはありません。",
+                            message: ""
                         )
                     } else {
                         accountTable(game: game, accounts: accounts)
                     }
                 }
-                .padding(20)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 16)
                 .padding(.bottom, 96)
             }
 
             FAB(label: "アカウントを追加") { creatingAccount = true }
-                .padding(22)
+                .padding(24)
         }
         .sheet(isPresented: $creatingAccount) {
             AccountFormView(game: game, account: GameAccount(), values: [:])
@@ -131,6 +112,7 @@ struct GameView: View {
     }
 
     private func accountTable(game: Game, accounts: [GameAccount]) -> some View {
+        ScrollView(.horizontal, showsIndicators: false) {
         VStack(spacing: 0) {
             HStack(spacing: 10) {
                 Text("アカウント名").frame(maxWidth: .infinity, alignment: .leading)
@@ -138,11 +120,11 @@ struct GameView: View {
                 Text("最終更新日").frame(width: 82, alignment: .trailing)
                 Text("操作").frame(width: 132, alignment: .trailing)
             }
-            .font(.caption.weight(.bold))
-            .foregroundStyle(.white)
-            .padding(.horizontal, 14)
-            .padding(.vertical, 12)
-            .background(Color.primary)
+            .font(.system(size: 12, weight: .bold))
+            .foregroundStyle(Palette.ink)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 10)
+            .background(Palette.head)
 
             ForEach(accounts) { account in
                 VStack(spacing: 0) {
@@ -154,9 +136,7 @@ struct GameView: View {
                                 Text(account.name)
                                     .fontWeight(.bold)
                                     .multilineTextAlignment(.leading)
-                                Text(expandedID == account.id ? "詳細を閉じる" : "詳細を表示")
-                                    .font(.caption)
-                                    .foregroundStyle(Palette.muted)
+                                EmptyView()
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .contentShape(Rectangle())
@@ -209,14 +189,13 @@ struct GameView: View {
                                     .font(.system(size: 16, weight: .semibold))
                                     .foregroundStyle(Palette.violet)
                                     .frame(width: 32, height: 32)
-                                    .background(Color(uiColor: .secondarySystemFill), in: Circle())
-                                    .overlay(Circle().stroke(Palette.border, lineWidth: 1))
+
                             }
                         }
                         .frame(width: 132, alignment: .trailing)
                     }
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 14)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 10)
 
                     if expandedID == account.id {
                         detail(game: game, account: account)
@@ -226,8 +205,11 @@ struct GameView: View {
                 if account.id != accounts.last?.id { Divider() }
             }
         }
-        .clipShape(RoundedRectangle(cornerRadius: 20))
-        .overlay(RoundedRectangle(cornerRadius: 20).stroke(Palette.border, lineWidth: 1))
+        .frame(minWidth: 600)
+        .background(Palette.surface)
+        .clipShape(RoundedRectangle(cornerRadius: 12))
+        .overlay(RoundedRectangle(cornerRadius: 12).stroke(Palette.border, lineWidth: 1))
+        }
     }
 
     private func detail(game: Game, account: GameAccount) -> some View {
@@ -265,8 +247,8 @@ struct GameView: View {
                     }
                 }
                 .padding(14)
-                .background(Color(uiColor: .systemBackground), in: RoundedRectangle(cornerRadius: 14))
-                .overlay(RoundedRectangle(cornerRadius: 14).stroke(Palette.border, lineWidth: 1))
+                .background(Palette.surface, in: RoundedRectangle(cornerRadius: 8))
+                .overlay(RoundedRectangle(cornerRadius: 8).stroke(Palette.border, lineWidth: 1))
             }
 
             if !account.notes.isEmpty {
@@ -276,8 +258,8 @@ struct GameView: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(14)
-                .background(Color(uiColor: .systemBackground), in: RoundedRectangle(cornerRadius: 14))
-                .overlay(RoundedRectangle(cornerRadius: 14).stroke(Palette.border, lineWidth: 1))
+                .background(Palette.surface, in: RoundedRectangle(cornerRadius: 8))
+                .overlay(RoundedRectangle(cornerRadius: 8).stroke(Palette.border, lineWidth: 1))
             }
         }
         .padding(14)

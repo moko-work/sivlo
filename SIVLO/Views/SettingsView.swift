@@ -15,17 +15,12 @@ struct SettingsView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 22) {
+            VStack(alignment: .leading, spacing: 16) {
                 Breadcrumb(items: ["ホーム", "設定"])
 
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("SETTINGS")
-                        .font(.caption.weight(.bold))
-                        .tracking(2)
-                        .foregroundStyle(Palette.muted)
-                    Text("設定")
-                        .font(.system(size: 36, weight: .bold))
-                }
+                Text("設定")
+                    .font(.system(size: 22, weight: .semibold))
+                    .foregroundStyle(Palette.ink)
 
                 VStack(spacing: 0) {
                     settingRow(symbol: "person", color: Palette.blue, title: "ユーザー名") {
@@ -81,18 +76,19 @@ struct SettingsView: View {
                         Button("削除") { deletingAll = true }
                     }
                 }
-                .background(Palette.surface, in: RoundedRectangle(cornerRadius: 22))
-                .overlay(RoundedRectangle(cornerRadius: 22).stroke(Palette.border, lineWidth: 1))
+                .background(Palette.surface, in: RoundedRectangle(cornerRadius: 12))
+                .overlay(RoundedRectangle(cornerRadius: 12).stroke(Palette.border, lineWidth: 1))
 
                 Text("ログイン情報はKeychainに保存されます。出力ファイルにはログイン情報も含まれるため、共有先と保存場所に注意してください。")
                     .font(.subheadline)
                     .foregroundStyle(Palette.muted)
                     .padding(16)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Palette.surface, in: RoundedRectangle(cornerRadius: 16))
-                    .overlay(RoundedRectangle(cornerRadius: 16).stroke(Palette.border, lineWidth: 1))
+                    .background(Palette.surface, in: RoundedRectangle(cornerRadius: 12))
+                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(Palette.border, lineWidth: 1))
             }
-            .padding(20)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 16)
         }
         .background(Palette.background)
         .navigationBarTitleDisplayMode(.inline)
@@ -165,8 +161,8 @@ struct SettingsView: View {
                 .font(.system(size: 17, weight: .semibold))
                 .foregroundStyle(Color.primary)
                 .frame(width: 38, height: 38)
-                .background(Color(uiColor: .secondarySystemFill), in: RoundedRectangle(cornerRadius: 11))
-            Text(title).fontWeight(.semibold)
+                .background(Palette.head, in: RoundedRectangle(cornerRadius: 8))
+            Text(title).font(.system(size: 14)).foregroundStyle(Palette.ink)
             Spacer()
             content()
         }

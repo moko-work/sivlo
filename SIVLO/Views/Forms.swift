@@ -6,18 +6,23 @@ struct ProgressDock: View {
     let percent: Int
 
     var body: some View {
-        HStack(spacing: 14) {
-            Text("必須項目").font(.subheadline.weight(.bold))
-            ProgressView(value: Double(percent), total: 100)
-                .tint(.primary)
+        VStack(alignment: .trailing, spacing: 4) {
             Text("\(percent)%")
-                .font(.subheadline.weight(.bold).monospacedDigit())
-                .frame(width: 48, alignment: .trailing)
+                .font(.system(size: 12))
+                .foregroundStyle(Palette.ink)
+                .monospacedDigit()
+            GeometryReader { proxy in
+                ZStack(alignment: .leading) {
+                    Rectangle().fill(Palette.head)
+                    Rectangle().fill(Palette.ink)
+                        .frame(width: proxy.size.width * CGFloat(percent) / 100)
+                }
+            }
+            .frame(height: 4)
         }
-        .padding(.horizontal, 20)
-        .padding(.vertical, 14)
-        .background(.ultraThinMaterial)
-        .overlay(alignment: .top) { Divider() }
+        .padding(.horizontal, 22)
+        .padding(.top, 8)
+        .background(Palette.surface)
     }
 }
 
@@ -27,10 +32,10 @@ struct FieldLabel: View {
 
     var body: some View {
         HStack {
-            Text(title).font(.subheadline.weight(.bold))
+            Text(title).font(.system(size: 12, weight: .bold)).foregroundStyle(Palette.ink)
             Spacer()
             if let note {
-                Text(note).font(.caption).foregroundStyle(Palette.muted)
+                Text(note).font(.system(size: 12)).foregroundStyle(Palette.muted)
             }
         }
     }
@@ -60,7 +65,7 @@ struct GameFormView: View {
                 Form {
                     Section {
                         HStack(spacing: 18) {
-                            GameIconView(game: draft, size: 80)
+                            GameIconView(game: draft, size: 48)
                             VStack(alignment: .leading, spacing: 10) {
                                 PhotosPicker(selection: $photo, matching: .images) {
                                     Label("画像を選ぶ", systemImage: "photo")
@@ -128,10 +133,13 @@ struct GameFormView: View {
                         FieldLabel(title: "ログイン情報の形式", note: "任意・\(draft.loginFields.count)/5")
                     }
                 }
+                .scrollContentBackground(.hidden)
+                .background(Palette.surface)
 
                 ProgressDock(percent: percent)
             }
-            .navigationTitle(isNew ? "ゲームを新規作成" : "ゲームの詳細設定")
+            .background(Palette.surface)
+            .navigationTitle(isNew ? "新規作成" : "ゲームを編集")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -273,9 +281,12 @@ struct AccountFormView: View {
                         FieldLabel(title: "タグ付け", note: "任意")
                     }
                 }
+                .scrollContentBackground(.hidden)
+                .background(Palette.surface)
 
                 ProgressDock(percent: percent)
             }
+            .background(Palette.surface)
             .navigationTitle(isNew ? "アカウントを追加" : "アカウントを編集")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

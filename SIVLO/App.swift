@@ -9,6 +9,7 @@ struct SIVLOApp: App {
             RootView()
                 .environmentObject(store)
                 .tint(.primary)
+                .preferredColorScheme(.light)
         }
     }
 }
