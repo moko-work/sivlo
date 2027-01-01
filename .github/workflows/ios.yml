@@ -1,0 +1,80 @@
+name: Build iOS
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version (example: 1.0.0). Leave empty for artifact only."
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-15-intel
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check app icon
+        run: |
+          test -f SIVLO/Assets.xcassets/AppIcon.appiconset/icon-1024.png || {
+            echo "Missing SIVLO/Assets.xcassets/AppIcon.appiconset/icon-1024.png"
+            exit 1
+          }
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate project
+        run: xcodegen generate
+
+      - name: Build unsigned app
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          VERSION="${VERSION:-1.0.0}"
+          xcodebuild \
+            -project SIVLO.xcodeproj \
+            -scheme SIVLO \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination "generic/platform=iOS" \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            MARKETING_VERSION="$VERSION" \
+            build
+
+      - name: Package IPA
+        run: |
+          APP_PATH="build/Build/Products/Release-iphoneos/SIVLO.app"
+          test -d "$APP_PATH"
+          cp SIVLO/Assets.xcassets/AppIcon.appiconset/icon-1024.png "$APP_PATH/icon-1024.png"
+          /usr/libexec/PlistBuddy -c "Add :CFBundleIconFiles array" "$APP_PATH/Info.plist" 2>/dev/null || true
+          /usr/libexec/PlistBuddy -c "Add :CFBundleIconFiles:0 string icon-1024.png" "$APP_PATH/Info.plist" 2>/dev/null || true
+          rm -rf Payload SIVLO.ipa
+          mkdir Payload
+          cp -R "$APP_PATH" Payload/
+          cp SIVLO/Assets.xcassets/AppIcon.appiconset/icon-1024.png iTunesArtwork
+          zip -qry SIVLO.ipa Payload iTunesArtwork
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SIVLO-unsigned-ipa
+          path: SIVLO.ipa
+
+      - name: Publish release
+        if: ${{ inputs.version != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          gh release create "v$VERSION" SIVLO.ipa \
+            --title "SIVLO $VERSION" \
+            --notes "Unsigned IPA. Sign it with your preferred signing tool before installing."
