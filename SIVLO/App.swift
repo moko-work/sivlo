@@ -8,6 +8,7 @@ struct SIVLOApp: App {
         WindowGroup {
             RootView()
                 .environmentObject(store)
+                .tint(.primary)
         }
     }
 }

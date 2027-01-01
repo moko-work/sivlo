@@ -28,8 +28,9 @@ struct IconButton: View {
             Image(systemName: symbol)
                 .font(.system(size: 16, weight: .semibold))
                 .frame(width: size, height: size)
-                .foregroundStyle(filled ? Color.white : color)
-                .background(filled ? color : color.opacity(0.12), in: Circle())
+                .foregroundStyle(color)
+                .background(Color(uiColor: .secondarySystemFill), in: Circle())
+                .overlay(Circle().stroke(Palette.border, lineWidth: 1))
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)
@@ -70,7 +71,7 @@ struct SearchAndTags: View {
             HStack(spacing: 10) {
                 HStack(spacing: 8) {
                     Image(systemName: "magnifyingglass")
-                        .foregroundStyle(Palette.blue)
+                        .foregroundStyle(Palette.muted)
                     TextField(placeholder, text: $query)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
@@ -91,7 +92,7 @@ struct SearchAndTags: View {
                     HStack(spacing: 4) {
                         Text("タグ").fontWeight(.semibold)
                         Image(systemName: "chevron.right")
-                            .foregroundStyle(Palette.blue)
+                            .foregroundStyle(Palette.muted)
                             .rotationEffect(.degrees(expanded ? 90 : 0))
                     }
                     .padding(.horizontal, 14)
@@ -218,9 +219,10 @@ struct FAB: View {
         Button(action: action) {
             Image(systemName: "plus")
                 .font(.system(size: 26, weight: .semibold))
-                .foregroundStyle(.white)
+                .foregroundStyle(Palette.blue)
                 .frame(width: 64, height: 64)
-                .background(Palette.blue, in: RoundedRectangle(cornerRadius: 20))
+                .background(Color(uiColor: .systemBackground), in: RoundedRectangle(cornerRadius: 20))
+                .overlay(RoundedRectangle(cornerRadius: 20).stroke(Palette.border, lineWidth: 1))
                 .shadow(color: .black.opacity(0.18), radius: 14, y: 6)
         }
         .buttonStyle(.plain)
@@ -236,9 +238,9 @@ struct EmptyState: View {
         VStack(spacing: 14) {
             Image(systemName: "plus")
                 .font(.system(size: 30, weight: .semibold))
-                .foregroundStyle(Palette.blue)
+                .foregroundStyle(Palette.muted)
                 .frame(width: 76, height: 76)
-                .background(Palette.blue.opacity(0.12), in: RoundedRectangle(cornerRadius: 22))
+                .background(Color(uiColor: .secondarySystemFill), in: RoundedRectangle(cornerRadius: 22))
             Text(title).font(.title3.bold())
             Text(message)
                 .foregroundStyle(Palette.muted)

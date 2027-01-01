@@ -119,7 +119,7 @@ struct GameView: View {
             set: { if !$0 { deletingAccount = nil } }
         )) {
             Button("キャンセル", role: .cancel) { deletingAccount = nil }
-            Button("削除する", role: .destructive) {
+            Button("削除する") {
                 if let account = deletingAccount {
                     store.deleteAccount(gameID: game.id, accountID: account.id)
                 }
@@ -203,13 +203,14 @@ struct GameView: View {
                             }
                             Menu {
                                 Button("編集", systemImage: "pencil") { editingAccount = account }
-                                Button("削除", systemImage: "trash", role: .destructive) { deletingAccount = account }
+                                Button("削除", systemImage: "trash") { deletingAccount = account }
                             } label: {
                                 Image(systemName: "ellipsis")
                                     .font(.system(size: 16, weight: .semibold))
                                     .foregroundStyle(Palette.violet)
                                     .frame(width: 32, height: 32)
-                                    .background(Palette.violet.opacity(0.12), in: Circle())
+                                    .background(Color(uiColor: .secondarySystemFill), in: Circle())
+                                    .overlay(Circle().stroke(Palette.border, lineWidth: 1))
                             }
                         }
                         .frame(width: 132, alignment: .trailing)

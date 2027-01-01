@@ -9,7 +9,7 @@ struct ProgressDock: View {
         HStack(spacing: 14) {
             Text("必須項目").font(.subheadline.weight(.bold))
             ProgressView(value: Double(percent), total: 100)
-                .tint(Palette.blue)
+                .tint(.primary)
             Text("\(percent)%")
                 .font(.subheadline.weight(.bold).monospacedDigit())
                 .frame(width: 48, alignment: .trailing)
@@ -66,7 +66,7 @@ struct GameFormView: View {
                                     Label("画像を選ぶ", systemImage: "photo")
                                 }
                                 if draft.iconData != nil {
-                                    Button("画像を外す", role: .destructive) { draft.iconData = nil }
+                                    Button("画像を外す") { draft.iconData = nil }
                                 }
                             }
                         }

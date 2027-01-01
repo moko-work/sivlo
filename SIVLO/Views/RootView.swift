@@ -69,7 +69,7 @@ struct RootView: View {
             set: { if !$0 { pendingImport = nil } }
         )) {
             Button("キャンセル", role: .cancel) { pendingImport = nil }
-            Button("置き換える", role: .destructive) {
+            Button("置き換える") {
                 guard let url = pendingImport else { return }
                 do {
                     try store.importData(from: url)
@@ -186,7 +186,7 @@ struct DrawerView: View {
                     .font(.system(size: 17, weight: .semibold))
                     .foregroundStyle(color)
                     .frame(width: 38, height: 38)
-                    .background(color.opacity(0.12), in: RoundedRectangle(cornerRadius: 11))
+                    .background(Color(uiColor: .secondarySystemFill), in: RoundedRectangle(cornerRadius: 11))
                 Text(title).fontWeight(.semibold)
                 Spacer()
             }
@@ -207,7 +207,7 @@ struct DrawerView: View {
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(Color.primary)
         }
-        .tint(Palette.blue)
+        .tint(.primary)
         .padding(.vertical, 8)
         .overlay(alignment: .bottom) { Divider() }
     }

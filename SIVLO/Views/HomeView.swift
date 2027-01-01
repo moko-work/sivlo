@@ -76,7 +76,7 @@ struct HomeView: View {
                                         }
                                         Spacer()
                                         Image(systemName: "arrow.right")
-                                            .foregroundStyle(Palette.blue)
+                                            .foregroundStyle(Palette.muted)
                                     }
                                     .padding(16)
                                     .background(Palette.surface, in: RoundedRectangle(cornerRadius: 16))
@@ -130,7 +130,7 @@ struct HomeView: View {
             set: { if !$0 { deletingGame = nil } }
         )) {
             Button("キャンセル", role: .cancel) { deletingGame = nil }
-            Button("削除する", role: .destructive) {
+            Button("削除する") {
                 if let game = deletingGame { store.deleteGame(game.id) }
                 deletingGame = nil
             }
@@ -158,13 +158,14 @@ struct HomeView: View {
                     Spacer()
                     Menu {
                         Button("詳細設定を編集", systemImage: "pencil") { editingGame = game }
-                        Button("ゲームを削除", systemImage: "trash", role: .destructive) { deletingGame = game }
+                        Button("ゲームを削除", systemImage: "trash") { deletingGame = game }
                     } label: {
                         Image(systemName: "ellipsis")
                             .font(.system(size: 16, weight: .semibold))
                             .foregroundStyle(Palette.violet)
                             .frame(width: 36, height: 36)
-                            .background(Palette.violet.opacity(0.12), in: Circle())
+                            .background(Color(uiColor: .secondarySystemFill), in: Circle())
+                            .overlay(Circle().stroke(Palette.border, lineWidth: 1))
                     }
                 }
 

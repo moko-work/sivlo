@@ -44,7 +44,7 @@ struct SettingsView: View {
                     if store.data.user.iconData != nil {
                         divider
                         settingRow(symbol: "photo.badge.minus", color: Palette.red, title: "アイコンを外す") {
-                            Button("外す", role: .destructive) {
+                            Button("外す") {
                                 store.data.user.iconData = nil
                                 store.save()
                             }
@@ -78,7 +78,7 @@ struct SettingsView: View {
                     }
                     divider
                     settingRow(symbol: "trash", color: Palette.red, title: "全データを削除") {
-                        Button("削除", role: .destructive) { deletingAll = true }
+                        Button("削除") { deletingAll = true }
                     }
                 }
                 .background(Palette.surface, in: RoundedRectangle(cornerRadius: 22))
@@ -118,7 +118,7 @@ struct SettingsView: View {
             set: { if !$0 { pendingImport = nil } }
         )) {
             Button("キャンセル", role: .cancel) { pendingImport = nil }
-            Button("置き換える", role: .destructive) {
+            Button("置き換える") {
                 guard let url = pendingImport else { return }
                 do {
                     try store.importData(from: url)
@@ -133,7 +133,7 @@ struct SettingsView: View {
         }
         .alert("全データを削除しますか？", isPresented: $deletingAll) {
             Button("キャンセル", role: .cancel) {}
-            Button("削除する", role: .destructive) {
+            Button("削除する") {
                 store.deleteAll()
                 message = "全データを削除しました。"
             }
@@ -163,9 +163,9 @@ struct SettingsView: View {
         HStack(spacing: 14) {
             Image(systemName: symbol)
                 .font(.system(size: 17, weight: .semibold))
-                .foregroundStyle(color)
+                .foregroundStyle(Color.primary)
                 .frame(width: 38, height: 38)
-                .background(color.opacity(0.12), in: RoundedRectangle(cornerRadius: 11))
+                .background(Color(uiColor: .secondarySystemFill), in: RoundedRectangle(cornerRadius: 11))
             Text(title).fontWeight(.semibold)
             Spacer()
             content()
