@@ -1,0 +1,29 @@
+name: SIVLO
+options:
+  bundleIdPrefix: com.mokowork
+  deploymentTarget:
+    iOS: "16.0"
+targets:
+  SIVLO:
+    type: application
+    platform: iOS
+    sources:
+      - SIVLO
+    info:
+      path: SIVLO/Info.plist
+      properties:
+        CFBundleDisplayName: SIVLO
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        ITSAppUsesNonExemptEncryption: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.mokowork.sivlo
+        MARKETING_VERSION: "1.0.0"
+        CURRENT_PROJECT_VERSION: "1"
+        SWIFT_VERSION: "5.9"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
